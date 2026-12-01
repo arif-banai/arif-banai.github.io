@@ -1,0 +1,33 @@
+---
+import Base from '../components/Base.astro';
+import ReceiptPaper from '../components/ReceiptPaper.astro';
+---
+<Base
+  title="Arif Banai, itemized"
+  description="Arif Banai's résumé as a printed receipt. Print it for a one-page résumé."
+  fonts={['Courier+Prime:wght@400;700']}
+  bar="receipt"
+  bodyClass="receipt-page"
+>
+  <main id="main">
+    <div class="tilt"><ReceiptPaper /></div>
+    <p class="hint"><button type="button" onclick="window.print()">Print this receipt</button> It's also my résumé.</p>
+  </main>
+</Base>
+
+<style>
+  :global(body.receipt-page) { background: #5B6770; min-height: 100vh; font-family: 'Courier Prime', 'Courier New', monospace; }
+  main { padding: 48px 16px 64px; }
+  .tilt { transform: rotate(-1.2deg); filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .35)); }
+  .hint { text-align: center; color: #E8ECEF; margin-top: 32px; font-size: 15px; }
+  button {
+    font: inherit; font-weight: 700; cursor: pointer; margin-right: 8px;
+    background: #FDFDF8; color: #222; border: 0; border-radius: 4px; padding: 8px 14px;
+  }
+  @media print {
+    :global(body.receipt-page) { background: #fff; }
+    main { padding: 0; }
+    .tilt { transform: none; filter: none; }
+    .hint { display: none; }
+  }
+</style>

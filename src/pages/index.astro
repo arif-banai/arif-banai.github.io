@@ -1,0 +1,224 @@
+---
+import Base from '../components/Base.astro';
+import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
+import ReceiptPaper from '../components/ReceiptPaper.astro';
+import { loadSite } from '../lib/load';
+import { currentRole, featuredProjects, fmtYm, otherRepos, rolesByKind, txt } from '../lib/data';
+import { assertNoDrafts } from '../lib/copy';
+import { shippedViews } from '../lib/views';
+
+const { work, profile, gh } = loadSite();
+const now = new Date();
+const roles = rolesByKind(work.roles, 'software');
+const current = currentRole(work.roles);
+const projects = featuredProjects(profile, gh);
+const others = otherRepos(profile, gh).slice(0, 6);
+const views = shippedViews();
+const apprenticeship = rolesByKind(work.roles, 'apprenticeship');
+
+assertNoDrafts({ bio: profile.bio, roles, featured: profile.featured, handProjects: profile.handProjects, apprenticeship }, 'home');
+
+const updated = (iso: string | null) => {
+  if (!iso) return null;
+  const days = Math.floor((now.getTime() - Date.parse(iso)) / 86_400_000);
+  if (days < 1) return 'updated today';
+  if (days < 2) return 'updated yesterday';
+  if (days < 60) return `updated ${days} days ago`;
+  return `updated ${new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(new Date(iso))}`;
+};
+const span = (s: string, e: string | null) => `${fmtYm(s)} to ${e ? fmtYm(e) : 'now'}`;
+---
+<Base
+  title="Arif Banai, backend software engineer"
+  description={`Arif Banai is a backend software engineer in ${profile.region}, currently at ${current.company}. Maintainer of JMusicBot.`}
+  fonts={[
+    'Hanken+Grotesk:ital,wght@0,400;0,600;0,800;1,400',
+    'Public+Sans:wght@800', 'IBM+Plex+Mono:wght@600', 'Nunito:wght@900', 'Overpass:wght@900',
+    'Barlow+Condensed:wght@800', 'Comic+Neue:wght@700', 'Courier+Prime:wght@400;700',
+  ]}
+  bodyClass="home"
+>
+  <div class="screen">
+    <header class="top">
+      <a class="brand" href="/">arif-banai.github.io</a>
+      <nav aria-label="Sections">
+        <a href="#work">Work</a><a href="#projects">Projects</a><a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="hero-text">
+          <h1>{profile.name}</h1>
+          <p class="lede">{txt(profile.bio)}</p>
+          <p class="also">
+            Also available as{' '}
+            {views.map((v, i) => (
+              <>
+                <a class={`v v-${v.id}`} href={v.path}>{v.hero}</a>
+                {i < views.length - 2 ? ', ' : i === views.length - 2 ? ' and ' : '.'}
+              </>
+            ))}
+          </p>
+        </div>
+        <div class="hero-photo"><PhotoPlaceholder /></div>
+      </section>
+
+      <section id="work" class="block">
+        <h2>Work</h2>
+        <ol class="jobs">
+          {roles.map((r) => (
+            <li>
+              <div class="when">{span(r.start, r.end)}</div>
+              <div>
+                <p class="what"><strong>{r.title}</strong>, {r.company}</p>
+                <p class="where">{[r.location, r.mode].filter(Boolean).join(', ')}</p>
+                {r.blurb && <p class="blurb">{txt(r.blurb)}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="projects" class="block">
+        <h2>Projects</h2>
+        <ul class="projects">
+          {projects.map((p) => (
+            <li>
+              <p class="pname">
+                {p.url ? <a href={p.url}>{p.title}</a> : p.title}
+                {p.stars !== null && <span class="stars" aria-label={`${p.stars} GitHub stars`}>★ {p.stars}</span>}
+              </p>
+              <p class="blurb">{txt(p.blurb)}</p>
+              <p class="pmeta">
+                {[p.language, p.latestRelease ? `latest ${p.latestRelease.tag}` : null, updated(p.pushedAt), p.years]
+                  .filter(Boolean).join(' · ')}
+              </p>
+            </li>
+          ))}
+        </ul>
+        {others.length > 0 && (
+          <details class="more">
+            <summary>More on GitHub</summary>
+            <ul>
+              {others.map((r) => (
+                <li><a href={r.url}>{r.name}</a>{r.description && <span> {r.description}</span>}</li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </section>
+
+      <section class="block two">
+        <div>
+          <h2>Education</h2>
+          <ul class="plain">
+            {profile.education.map((e) => (
+              <li><strong>{e.school}</strong>, {e.degree} <span class="muted">{e.start} to {e.end}</span></li>
+            ))}
+            {apprenticeship.map((r) => (
+              <li><strong>{r.company}</strong>, {r.title} <span class="muted">{span(r.start, r.end)}</span>{r.blurb && <span class="muted"> {txt(r.blurb)}</span>}</li>
+            ))}
+            {profile.certifications.map((c) => (
+              <li><strong>{c.name}</strong> <span class="muted">{fmtYm(c.date)}</span></li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2>Off the clock</h2>
+          <ul class="plain">
+            <li>{profile.hobbies.join(', ')}</li>
+            <li>Speaks {profile.languages.join(' and ')}</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="contact" class="block">
+        <h2>Contact</h2>
+        <p class="contact">
+          {profile.links.map((l) => <a href={l.url}>{l.label}</a>)}
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      GitHub data refreshed {new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date(gh.fetchedAt))}.
+      Built with Astro; the source is <a href="https://github.com/arif-banai/arif-banai.github.io">on GitHub</a>.
+    </footer>
+  </div>
+
+  <div class="print-only"><ReceiptPaper /></div>
+</Base>
+
+<style>
+  :global(body.home) {
+    --paper: #F2F4F1; --ink: #16201B; --muted: #56655C; --rule: #CFD6CF;
+    background: var(--paper); color: var(--ink);
+    font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 17px; line-height: 1.55;
+  }
+  .screen { max-width: 1040px; margin: 0 auto; padding: 24px clamp(18px, 4vw, 40px) 48px; }
+  a { color: inherit; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 14px; font-weight: 600; }
+  .brand { text-decoration: none; }
+  .top nav { display: flex; gap: 18px; }
+  .top nav a { text-decoration: none; color: var(--muted); }
+  .top nav a:hover { color: var(--ink); }
+
+  .hero { display: grid; grid-template-columns: 1fr 180px; gap: 40px; align-items: start; margin: clamp(40px, 8vw, 88px) 0 56px; }
+  h1 { font-size: clamp(48px, 9vw, 92px); font-weight: 800; letter-spacing: -0.04em; line-height: .95; margin: 0 0 20px; }
+  .lede { font-size: clamp(19px, 2.2vw, 22px); line-height: 1.5; max-width: 40ch; margin: 0 0 22px; }
+  .also { font-size: clamp(19px, 2.2vw, 22px); line-height: 1.85; max-width: 46ch; margin: 0; }
+  .v { text-decoration: none; border-bottom: 2px solid currentColor; padding: 0 2px; white-space: nowrap; }
+  .v:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+  .v-status { font-family: 'Public Sans', sans-serif; font-weight: 800; color: #17834A; }
+  .v-status::before { content: ''; display: inline-block; width: .42em; height: .42em; border-radius: 50%; background: #1F9D55; margin-right: .3em; vertical-align: .12em; }
+  .v-api { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #1F6FD8; font-size: .9em; }
+  .v-bot { font-family: 'Nunito', sans-serif; font-weight: 900; color: #7D4AA3; }
+  .v-line { font-family: 'Overpass', sans-serif; font-weight: 900; color: #0057B8; }
+  .v-card { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; color: #C62B38; font-size: 1.08em; letter-spacing: .02em; }
+  .v-1999 { font-family: 'Comic Neue', 'Comic Sans MS', cursive; font-weight: 700; color: #A300A3; }
+  .v-receipt { font-family: 'Courier Prime', monospace; font-weight: 700; color: #3B3B3B; font-size: .95em; }
+  .hero-photo { width: 180px; color: var(--muted); }
+
+  .block { border-top: 1px solid var(--rule); padding: 28px 0 8px; }
+  h2 { font-size: 15px; font-weight: 800; margin: 0 0 16px; color: var(--ink); }
+  .jobs { list-style: none; margin: 0; padding: 0; }
+  .jobs li { display: grid; grid-template-columns: 190px 1fr; gap: 20px; padding: 10px 0; }
+  .when { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; padding-top: 2px; }
+  .what { margin: 0; }
+  .where, .pmeta, .muted { color: var(--muted); font-size: 15px; }
+  .where, .pmeta { margin: 0; }
+  .blurb { margin: 2px 0 0; max-width: 62ch; }
+
+  .projects { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 40px; }
+  .pname { margin: 0; font-weight: 800; font-size: 19px; display: flex; gap: 12px; align-items: baseline; }
+  .pname a { text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .stars { font-weight: 600; font-size: 15px; color: var(--muted); }
+  .more { margin: 22px 0 0; }
+  .more summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+  .more ul { margin: 10px 0 0; padding-left: 18px; }
+  .more li { margin: 4px 0; }
+  .more li span { color: var(--muted); }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .plain { list-style: none; margin: 0; padding: 0; }
+  .plain li { margin: 0 0 8px; }
+  .contact { display: flex; gap: 22px; font-weight: 700; font-size: 19px; margin: 0; }
+
+  footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 14px; }
+
+  .print-only { display: none; }
+
+  @media (max-width: 720px) {
+    .hero { grid-template-columns: 1fr; gap: 24px; }
+    .hero-photo { width: 120px; order: -1; }
+    .jobs li { grid-template-columns: 1fr; gap: 2px; }
+    .projects, .two { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    :global(body.home) { background: #fff; }
+    .screen { display: none; }
+    .print-only { display: block; }
+  }
+</style>

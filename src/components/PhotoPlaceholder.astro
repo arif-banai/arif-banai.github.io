@@ -1,0 +1,27 @@
+---
+// Deliberate placeholder until Arif supplies a photo (profile.yaml -> photo).
+import { loadSite } from '../lib/load';
+
+interface Props { shape?: 'circle' | 'rect'; class?: string }
+const { shape = 'circle', class: cls } = Astro.props;
+const { profile } = loadSite();
+---
+{profile.photo
+  ? <img class:list={['photo', shape, cls]} src={profile.photo} alt={`Photo of ${profile.name}`} />
+  : (
+    <div class:list={['ph', shape, cls]} role="img" aria-label="Photo coming soon">
+      <span>Photo<br />coming soon</span>
+    </div>
+  )}
+
+<style>
+  .photo { object-fit: cover; width: 100%; height: 100%; }
+  .photo.circle, .ph.circle { border-radius: 50%; aspect-ratio: 1; }
+  .ph {
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    width: 100%; height: 100%;
+    border: 3px dashed currentColor; opacity: .7;
+    background: repeating-linear-gradient(-45deg, transparent 0 10px, rgba(127,127,127,.12) 10px 20px);
+    font-weight: 700; font-size: .85rem; letter-spacing: .02em; line-height: 1.25;
+  }
+</style>

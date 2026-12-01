@@ -1,0 +1,35 @@
+---
+import { shippedViews } from '../lib/views';
+
+interface Props { current: string }
+const { current } = Astro.props;
+const items = [{ id: 'plain', path: '/', label: 'Plain' }, ...shippedViews()];
+---
+<nav class="switcher" aria-label="View Arif as">
+  <span class="lead">View Arif as</span>
+  <ul>
+    {items.map((v) => (
+      <li><a href={v.path} aria-current={v.id === current ? 'page' : undefined}>{v.label}</a></li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .switcher {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 16px; background: #16201B; color: #F2F4F1;
+    font: 600 14px/1.2 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .switcher::-webkit-scrollbar { display: none; }
+  .lead { white-space: nowrap; opacity: .8; }
+  ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+  a {
+    display: block; white-space: nowrap; color: inherit; text-decoration: none;
+    padding: 6px 12px; border-radius: 999px; background: #2A362F;
+  }
+  a:hover { background: #3A4A41; }
+  a[aria-current='page'] { background: #F2F4F1; color: #16201B; font-weight: 800; }
+  @media print { .switcher { display: none; } }
+</style>

@@ -220,3 +220,5 @@ export function relTime(iso: string, now: Date): string {
   const days = Math.round(hrs / 24);
   return `${days} days ago`;
 }
+
+export const txt = (c: Copy | undefined): string => c?.text ?? '';
