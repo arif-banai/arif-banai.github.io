@@ -1,0 +1,196 @@
+---
+import Base from '../components/Base.astro';
+import { loadSite } from '../lib/load';
+import { featuredProjects, latestPush, roleSpan, rolesByKind, txt } from '../lib/data';
+import { safeJson } from '../lib/json';
+import { assertNoDrafts } from '../lib/copy';
+import { isShipped } from '../lib/views';
+
+const { work, profile, stories, gh } = loadSite();
+if (isShipped('bot')) assertNoDrafts({ bot: stories.bot }, 'bot');
+
+type Embed = { title: string; text?: string; rows?: [string, string][]; link?: { label: string; url: string }; footer?: string; np?: boolean };
+type Reply = { text?: string; embed?: Embed };
+
+const push = latestPush(gh);
+const roleRows = (kinds: Parameters<typeof rolesByKind>[1][]) =>
+  rolesByKind(work.roles, ...kinds).map((r) => [`${r.title}, ${r.company}`, roleSpan(r)] as [string, string]);
+
+const commands: Record<string, Reply> = {
+  '!help': { embed: { title: 'Commands', rows: [
+    ['!about', 'Who is Arif?'], ['!work', 'Where Arif works and has worked'], ['!work all', 'Including the early jobs'],
+    ['!projects', 'Open source, with live stars'], ['!np', 'Now playing: the latest public push'],
+    ['!hobbies', 'Off the clock'], ['!contact', 'Ways to reach Arif'],
+  ] } },
+  '!about': { text: txt(stories.bot.about) },
+  '!work': { embed: { title: 'Work history', rows: roleRows(['software']), footer: 'Type !work all for the rest.' } },
+  '!work all': { embed: { title: 'Work history (everything)', rows: roleRows(['software', 'apprenticeship', 'early']) } },
+  '!projects': { embed: { title: 'Projects', rows: featuredProjects(profile, gh).map((p) => [p.title, p.stars !== null ? `★ ${p.stars}` : (p.years ?? '')] as [string, string]), link: { label: 'All repos on GitHub', url: `https://github.com/${profile.handle}?tab=repositories` } } },
+  '!np': push
+    ? { embed: { title: `Now playing: ${push.repo}`, text: `“${push.message}”`, link: { label: 'View commit', url: push.url }, footer: push.date, np: true } }
+    : { text: 'Nothing playing. No recent public pushes.' },
+  '!hobbies': { text: `${txt(stories.bot.hobbies)} Speaks ${profile.languages.join(' and ')}.` },
+  '!contact': { embed: { title: 'Contact', rows: profile.links.map((l) => [l.label, l.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')] as [string, string]) } },
+};
+const buttons = ['!about', '!work', '!projects', '!np', '!hobbies', '!contact', '!help'];
+---
+<Base
+  title="Ask ArifBot"
+  description="A tiny chat room where a bot answers questions about Arif Banai: work, projects, and the latest public push."
+  fonts={['Nunito:wght@400;700;900', 'IBM+Plex+Mono:wght@400']}
+  bar="bot"
+  bodyClass="bot-page"
+>
+  <div class="app">
+    <aside aria-label="Channels">
+      <p class="server">arif's place</p>
+      <ul>
+        <li><button type="button" data-cmd="!help"># welcome</button></li>
+        <li><span class="on" aria-current="true"># ask-arif</span></li>
+        <li><button type="button" data-cmd="!projects"># projects</button></li>
+        <li><button type="button" data-cmd="!np"># now-playing</button></li>
+        <li><button type="button" data-cmd="!hobbies"># off-topic</button></li>
+      </ul>
+    </aside>
+
+    <main id="main">
+      <header class="chan"><span># ask-arif</span><small>Ask the bot about Arif. Everything it says comes from this site's data.</small></header>
+      <div class="log" id="log" role="log" aria-live="polite" aria-label="Chat messages"></div>
+      <form id="form" autocomplete="off">
+        <label class="sr-only" for="msg">Message #ask-arif</label>
+        <input id="msg" name="msg" placeholder="Message #ask-arif. Try !work or !np" maxlength="80" />
+        <button type="submit">Send</button>
+      </form>
+      <div class="quick" aria-label="Quick commands">
+        {buttons.map((b) => <button type="button" data-cmd={b}>{b}</button>)}
+      </div>
+    </main>
+  </div>
+
+  <script type="application/json" id="commands" set:html={safeJson(commands)} />
+</Base>
+
+<script>
+  type Embed = { title: string; text?: string; rows?: [string, string][]; link?: { label: string; url: string }; footer?: string; np?: boolean };
+  type Reply = { text?: string; embed?: Embed };
+  const commands: Record<string, Reply> = JSON.parse(document.getElementById('commands')!.textContent || '{}');
+  const log = document.getElementById('log')!;
+  const input = document.getElementById('msg') as HTMLInputElement;
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+  const clock = () => new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(new Date());
+  const ago = (iso: string) => {
+    const h = (Date.now() - Date.parse(iso)) / 3_600_000;
+    return h < 1 ? `${Math.max(1, Math.round(h * 60))} min ago` : h < 48 ? `${Math.round(h)} h ago` : `${Math.round(h / 24)} days ago`;
+  };
+
+  function post(author: 'you' | 'bot', reply: Reply) {
+    const msg = el('div', `msg ${author}`);
+    const av = el('div', 'av', author === 'bot' ? '♪' : 'V');
+    av.setAttribute('aria-hidden', 'true');
+    const body = el('div', 'body');
+    const who = el('p', 'who', author === 'bot' ? 'ArifBot' : 'visitor');
+    if (author === 'bot') who.append(el('span', 'badge', 'BOT'));
+    who.append(el('small', '', `Today at ${clock()}`));
+    body.append(who);
+    if (reply.text) body.append(el('p', author === 'you' ? 'text cmd' : 'text', reply.text));
+    if (reply.embed) {
+      const e = reply.embed;
+      const card = el('div', 'embed');
+      card.append(el('p', 'et', e.title));
+      if (e.text) card.append(el('p', 'ex', e.text));
+      if (e.np && e.footer) {
+        const bar = el('div', 'np');
+        bar.append(el('span', '', ago(e.footer)), el('i'), el('span', '', '▶'));
+        card.append(bar);
+      }
+      if (e.rows) {
+        const dl = el('dl');
+        for (const [k, v] of e.rows) dl.append(el('dt', '', k), el('dd', '', v));
+        card.append(dl);
+      }
+      if (e.link) {
+        const a = el('a', 'el', e.link.label);
+        a.href = e.link.url;
+        card.append(a);
+      }
+      if (e.footer && !e.np) card.append(el('p', 'ef', e.footer));
+      body.append(card);
+    }
+    msg.append(av, body);
+    log.append(msg);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function run(raw: string) {
+    const cmd = raw.trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!cmd) return;
+    post('you', { text: raw.trim() });
+    const key = cmd.startsWith('!') ? cmd : `!${cmd}`;
+    const reply = commands[key] ?? (/^!?(hi|hello|hey)\b/.test(cmd)
+      ? { text: 'Hey! Type !help to see what I can do.' }
+      : { text: `I don't know "${raw.trim().slice(0, 40)}". Type !help for the list.` });
+    window.setTimeout(() => post('bot', reply), 250);
+  }
+
+  document.getElementById('form')!.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    run(input.value);
+    input.value = '';
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-cmd]').forEach((b) => b.addEventListener('click', () => run(b.dataset.cmd!)));
+
+  post('bot', { text: "Hi, I'm ArifBot. Ask me about Arif: type a command like !work, or press one of the buttons below." });
+</script>
+
+<style>
+  :global(body.bot-page) { background: #2E2438; color: #EDE4F3; font-family: 'Nunito', system-ui, sans-serif; font-size: 16px; line-height: 1.45; }
+  .app { display: grid; grid-template-columns: 220px 1fr; height: calc(100vh - 46px); min-height: 480px; }
+  aside { background: #241B2D; padding: 18px 12px; }
+  .server { font-weight: 900; font-size: 17px; margin: 0 0 14px 8px; }
+  aside ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  aside button, aside span { display: block; width: 100%; text-align: left; font: inherit; font-size: 15px; color: #B9A9C8; background: none; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  aside button:hover { background: #33283E; color: #EDE4F3; }
+  aside .on { background: #3D3049; color: #fff; cursor: default; }
+  main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .chan { padding: 12px 20px; border-bottom: 1px solid #241B2D; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .chan span { font-weight: 900; }
+  .chan small { color: #B9A9C8; }
+  .log { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; }
+  .log :global(.msg) { display: grid; grid-template-columns: 40px 1fr; gap: 12px; }
+  .log :global(.av) { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; background: #5E8C61; color: #fff; }
+  .log :global(.bot .av) { background: #F2C14E; color: #2E2438; font-size: 20px; }
+  .log :global(.who) { margin: 0; font-weight: 900; display: flex; gap: 8px; align-items: center; }
+  .log :global(.who small) { font-weight: 400; color: #A897B8; font-size: 12px; }
+  .log :global(.badge) { font-size: 10px; background: #8E5BB5; color: #fff; border-radius: 3px; padding: 1px 4px; }
+  .log :global(.text) { margin: 2px 0 0; max-width: 70ch; }
+  .log :global(.cmd) { font-family: 'IBM Plex Mono', monospace; font-size: 14px; background: #3D3049; display: inline-block; padding: 1px 6px; border-radius: 4px; }
+  .log :global(.embed) { margin-top: 6px; border-left: 4px solid #F2C14E; background: #241B2D; border-radius: 4px; padding: 12px 14px; max-width: 520px; }
+  .log :global(.et) { font-weight: 900; margin: 0 0 6px; }
+  .log :global(.ex) { margin: 0 0 8px; }
+  .log :global(dl) { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; margin: 0; font-size: 15px; }
+  .log :global(dt) { margin: 0; }
+  .log :global(dd) { margin: 0; color: #B9A9C8; text-align: right; white-space: nowrap; }
+  .log :global(.el) { display: inline-block; margin-top: 8px; color: #8EC5FF; font-weight: 700; }
+  .log :global(.ef) { margin: 8px 0 0; font-size: 13px; color: #A897B8; }
+  .log :global(.np) { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #B9A9C8; }
+  .log :global(.np i) { flex: 1; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #F2C14E 40%, #4A3C57 40%); }
+  form { display: flex; gap: 8px; padding: 0 20px; }
+  input { flex: 1; min-width: 0; font: inherit; color: #EDE4F3; background: #3D3049; border: 0; border-radius: 8px; padding: 12px 14px; }
+  input::placeholder { color: #A897B8; }
+  form button, .quick button { font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 8px; }
+  form button { background: #F2C14E; color: #2E2438; padding: 0 18px; }
+  .quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px 18px; }
+  .quick button { background: #3D3049; color: #EDE4F3; padding: 6px 12px; font-size: 14px; font-family: 'IBM Plex Mono', monospace; font-weight: 400; }
+  .quick button:hover { background: #4A3C57; }
+  @media (max-width: 700px) {
+    .app { grid-template-columns: 1fr; height: auto; min-height: calc(100vh - 46px); }
+    aside { display: none; }
+    .log { min-height: 50vh; }
+  }
+</style>

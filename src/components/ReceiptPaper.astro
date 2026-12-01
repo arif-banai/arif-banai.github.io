@@ -1,0 +1,86 @@
+---
+// The receipt. Used by /receipt and as the print résumé of the home page.
+import { loadSite } from '../lib/load';
+import { featuredProjects, rolesByKind, totalExperienceYears, yearOf } from '../lib/data';
+
+const { work, profile, gh } = loadSite();
+const now = new Date();
+const roles = rolesByKind(work.roles, 'software');
+const projects = featuredProjects(profile, gh).filter((p) => p.stars !== null);
+const years = totalExperienceYears(work.roles, now);
+const span = (s: string, e: string | null) => {
+  const a = yearOf(s);
+  const b = e ? yearOf(e).slice(2) : '';
+  return e ? (a === yearOf(e) ? a : `${a}–${b}`) : `${a}–`;
+};
+const edu = profile.education[0];
+const printed = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'America/New_York' }).format(now);
+---
+<div class="paper">
+  <header>
+    <h1>{profile.name.toUpperCase()}</h1>
+    <p>{profile.headline}<br />{profile.region}<br />Open 24/7 (see commit times)</p>
+    <p class="meta">Printed {printed}</p>
+  </header>
+  <hr />
+  <p class="sec">WORK</p>
+  <ul>
+    {roles.map((r) => (
+      <li><span>{r.short}, {r.title}</span><span>{span(r.start, r.end)}</span></li>
+    ))}
+  </ul>
+  <hr />
+  <p class="sec">OPEN SOURCE</p>
+  <ul>
+    {projects.map((p) => (
+      <li><span>{p.title}{p.latestRelease ? ` ${p.latestRelease.tag}` : ''}</span><span>★{p.stars}</span></li>
+    ))}
+  </ul>
+  <hr />
+  <p class="sec">EDUCATION</p>
+  <ul><li><span>{edu.school}, {edu.degree}</span><span>{edu.end}</span></li></ul>
+  <hr />
+  <ul class="tot">
+    <li><span>TOTAL EXPERIENCE</span><span>{years} YRS</span></li>
+  </ul>
+  <ul>
+    {profile.hobbies.map((h) => <li><span>{h}</span><span>FREE</span></li>)}
+    {profile.languages.map((l) => <li><span>{l}</span><span>FLUENT</span></li>)}
+  </ul>
+  <hr />
+  <ul>
+    {profile.links.map((l) => <li><span>{l.label}</span><span class="url">{l.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</span></li>)}
+  </ul>
+  <div class="barcode" aria-hidden="true"></div>
+  <p class="thanks">THANK YOU FOR VISITING<br />PLEASE COME AGAIN</p>
+</div>
+
+<style>
+  .paper {
+    width: min(100%, 380px); margin: 0 auto; background: #FDFDF8; color: #222;
+    font-family: 'Courier Prime', 'Courier New', monospace; font-size: 15px; line-height: 1.45;
+    padding: 26px 22px 36px;
+    -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, radial-gradient(circle 9px at 50% 100%, transparent 97%, #000) bottom / 18px 10px repeat-x;
+    mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, radial-gradient(circle 9px at 50% 100%, transparent 97%, #000) bottom / 18px 10px repeat-x;
+  }
+  header { text-align: center; }
+  h1 { font-size: 24px; letter-spacing: .1em; margin: 0 0 4px; }
+  header p { margin: 0; }
+  .meta { margin-top: 6px !important; font-size: 13px; }
+  hr { border: 0; border-top: 2px dashed #9a9a9a; margin: 12px 0; }
+  .sec { margin: 0 0 4px; font-weight: 700; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; justify-content: space-between; gap: 12px; }
+  li span:first-child { flex: 1; min-width: 0; }
+  li span:last-child { text-align: right; white-space: nowrap; }
+  .url { font-size: 13px; }
+  .tot li { font-weight: 700; font-size: 17px; margin-bottom: 4px; }
+  .barcode {
+    height: 48px; width: 80%; margin: 18px auto 6px;
+    background: repeating-linear-gradient(90deg, #222 0 2px, transparent 2px 4px, #222 4px 7px, transparent 7px 8px, #222 8px 9px, transparent 9px 12px, #222 12px 15px, transparent 15px 17px);
+  }
+  .thanks { text-align: center; margin: 0; font-weight: 700; }
+  @media print {
+    .paper { -webkit-mask: none; mask: none; width: 100%; max-width: 100%; font-size: 12pt; padding: 0; }
+  }
+</style>

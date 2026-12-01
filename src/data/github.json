@@ -1,0 +1,385 @@
+{
+  "fetchedAt": "2026-12-01T08:14:57.212Z",
+  "lastChecked": "2026-12-01T08:14:57.212Z",
+  "user": "arif-banai",
+  "repos": [
+    {
+      "name": "amortization_calculator",
+      "description": "A simple amortization calculator built in C#",
+      "stars": 0,
+      "language": "C#",
+      "pushedAt": "2026-02-18T15:15:46Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/amortization_calculator"
+    },
+    {
+      "name": "arif-banai",
+      "description": null,
+      "stars": 0,
+      "language": "Python",
+      "pushedAt": "2026-11-30T17:38:39Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/arif-banai"
+    },
+    {
+      "name": "arif-banai.github.io",
+      "description": "My Portfolio Site (constant WIP)",
+      "stars": 0,
+      "language": "HTML",
+      "pushedAt": "2026-12-01T08:06:45Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/arif-banai.github.io"
+    },
+    {
+      "name": "chatbots",
+      "description": "pelican eggs for chat bots",
+      "stars": 0,
+      "language": null,
+      "pushedAt": "2026-12-01T06:42:35Z",
+      "fork": true,
+      "archived": false,
+      "url": "https://github.com/arif-banai/chatbots"
+    },
+    {
+      "name": "CommandButtons",
+      "description": "Execute commands when players click on specific buttons!",
+      "stars": 0,
+      "language": null,
+      "pushedAt": "2025-12-27T20:56:07Z",
+      "fork": true,
+      "archived": false,
+      "url": "https://github.com/arif-banai/CommandButtons"
+    },
+    {
+      "name": "CS211-HW",
+      "description": "Homework for my C++ course",
+      "stars": 0,
+      "language": "C++",
+      "pushedAt": "2018-02-18T21:36:07Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/CS211-HW"
+    },
+    {
+      "name": "CS313-HW",
+      "description": "Assignments for my Data Structures course",
+      "stars": 0,
+      "language": "Java",
+      "pushedAt": "2018-11-27T00:25:17Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/CS313-HW"
+    },
+    {
+      "name": "CS340",
+      "description": "Projects for my course on Operating Systems",
+      "stars": 0,
+      "language": "Java",
+      "pushedAt": "2018-11-18T07:28:01Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/CS340"
+    },
+    {
+      "name": "DeathGracePeriod",
+      "description": "Creates a grace period after respawning on Spigot 1.12.2",
+      "stars": 0,
+      "language": "Java",
+      "pushedAt": "2020-04-12T16:19:48Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/DeathGracePeriod"
+    },
+    {
+      "name": "EasyPool",
+      "description": "Easily setup HikariCP for use with different data sources (DB's)",
+      "stars": 0,
+      "language": "Java",
+      "pushedAt": "2025-12-27T11:11:10Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/EasyPool"
+    },
+    {
+      "name": "Flickstr",
+      "description": "View movies and their trailers using the Open Movie Database API",
+      "stars": 0,
+      "language": "Java",
+      "pushedAt": "2019-03-05T04:42:33Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/Flickstr"
+    },
+    {
+      "name": "HikariCP",
+      "description": "光 HikariCP・A solid, high-performance, JDBC connection pool at last.",
+      "stars": 0,
+      "language": null,
+      "pushedAt": "2021-02-09T23:32:05Z",
+      "fork": true,
+      "archived": false,
+      "url": "https://github.com/arif-banai/HikariCP"
+    },
+    {
+      "name": "HuffmanEncoderDecoder",
+      "description": "A program that encodes text in a file using a Huffman Tree and can decode encoded text.",
+      "stars": 0,
+      "language": "Java",
+      "pushedAt": "2018-11-29T03:20:10Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/HuffmanEncoderDecoder"
+    },
+    {
+      "name": "IDLogger",
+      "description": "API to get a player's UUID from their name on a Bukkit/Spigot server",
+      "stars": 1,
+      "language": "Java",
+      "pushedAt": "2022-01-03T08:13:32Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/IDLogger"
+    },
+    {
+      "name": "InstagramClone",
+      "description": "A simple Instagram Clone",
+      "stars": 0,
+      "language": "Java",
+      "pushedAt": "2019-04-02T03:58:38Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/InstagramClone"
+    },
+    {
+      "name": "JDA",
+      "description": "Java wrapper for the popular chat & VOIP service: Discord https://discord.com",
+      "stars": 0,
+      "language": null,
+      "pushedAt": "2026-02-12T17:15:58Z",
+      "fork": true,
+      "archived": false,
+      "url": "https://github.com/arif-banai/JDA"
+    },
+    {
+      "name": "lavaplayer",
+      "description": "Lavaplayer fork maintained by Lavalink",
+      "stars": 0,
+      "language": null,
+      "pushedAt": "2026-03-01T00:48:11Z",
+      "fork": true,
+      "archived": false,
+      "url": "https://github.com/arif-banai/lavaplayer"
+    },
+    {
+      "name": "MineRest",
+      "description": "An easy to use REST API for your minecraft server",
+      "stars": 0,
+      "language": null,
+      "pushedAt": "2021-01-21T16:17:32Z",
+      "fork": true,
+      "archived": false,
+      "url": "https://github.com/arif-banai/MineRest"
+    },
+    {
+      "name": "MusicBot",
+      "description": "JMusicBot, maintained: a self-hosted Discord music bot you run yourself. YouTube, SoundCloud, radio, local files, slash commands and Docker. 🎶",
+      "stars": 182,
+      "language": "Java",
+      "pushedAt": "2026-12-01T06:24:12Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/MusicBot"
+    },
+    {
+      "name": "rev-project1",
+      "description": null,
+      "stars": 0,
+      "language": null,
+      "pushedAt": "2021-06-01T14:31:03Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/rev-project1"
+    },
+    {
+      "name": "rev-project2",
+      "description": "Revature Project 2 - Covid Data Analysis using Spark",
+      "stars": 0,
+      "language": "Scala",
+      "pushedAt": "2021-06-01T17:12:30Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/rev-project2"
+    },
+    {
+      "name": "revature-project-0",
+      "description": "Simple CLI Banking App using Scala and HikariCP (JDBC)",
+      "stars": 0,
+      "language": "Scala",
+      "pushedAt": "2021-04-27T18:47:45Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/revature-project-0"
+    },
+    {
+      "name": "SimpleTodo",
+      "description": "Simple Todo app for CodePath",
+      "stars": 0,
+      "language": "Java",
+      "pushedAt": "2019-02-18T04:07:21Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/SimpleTodo"
+    },
+    {
+      "name": "SimpleTweet",
+      "description": "Simple Twitter clone",
+      "stars": 0,
+      "language": "Java",
+      "pushedAt": "2019-03-21T03:18:06Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/SimpleTweet"
+    },
+    {
+      "name": "TempMute",
+      "description": "Temporarily remove a player's ability to speak.",
+      "stars": 0,
+      "language": "Java",
+      "pushedAt": "2023-05-23T20:13:14Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/TempMute"
+    },
+    {
+      "name": "unraid-templates",
+      "description": "Unraid Community Applications templates (JMusicBot)",
+      "stars": 0,
+      "language": null,
+      "pushedAt": "2026-12-01T05:45:25Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/unraid-templates"
+    },
+    {
+      "name": "Vortex",
+      "description": "🌀 Discord Moderation Bot",
+      "stars": 0,
+      "language": null,
+      "pushedAt": "2025-11-13T16:37:00Z",
+      "fork": true,
+      "archived": false,
+      "url": "https://github.com/arif-banai/Vortex"
+    },
+    {
+      "name": "vShop3.0",
+      "description": "Allow players to buy and sell items between each other on a Bukkit/Spigot server.",
+      "stars": 1,
+      "language": "Java",
+      "pushedAt": "2021-02-11T10:20:40Z",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/arif-banai/vShop3.0"
+    },
+    {
+      "name": "youtube-source",
+      "description": "A rewritten YouTube source manager for Lavaplayer.",
+      "stars": 0,
+      "language": "Java",
+      "pushedAt": "2026-03-06T03:19:36Z",
+      "fork": true,
+      "archived": false,
+      "url": "https://github.com/arif-banai/youtube-source"
+    }
+  ],
+  "releases": {
+    "MusicBot": [
+      {
+        "tag": "v0.10.0",
+        "name": "v0.10.0",
+        "date": "2026-12-01T05:52:54Z",
+        "url": "https://github.com/arif-banai/MusicBot/releases/tag/v0.10.0"
+      },
+      {
+        "tag": "v0.9.0",
+        "name": "v0.9.0",
+        "date": "2026-11-24T01:58:40Z",
+        "url": "https://github.com/arif-banai/MusicBot/releases/tag/v0.9.0"
+      },
+      {
+        "tag": "v0.8.1",
+        "name": "v0.8.1",
+        "date": "2026-11-18T05:57:08Z",
+        "url": "https://github.com/arif-banai/MusicBot/releases/tag/v0.8.1"
+      },
+      {
+        "tag": "v0.8.0",
+        "name": "v0.8.0",
+        "date": "2026-11-15T23:57:15Z",
+        "url": "https://github.com/arif-banai/MusicBot/releases/tag/v0.8.0"
+      },
+      {
+        "tag": "v0.7.0",
+        "name": "v0.7.0",
+        "date": "2026-07-14T05:37:09Z",
+        "url": "https://github.com/arif-banai/MusicBot/releases/tag/v0.7.0"
+      },
+      {
+        "tag": "v0.6.2",
+        "name": "v0.6.2",
+        "date": "2026-01-27T05:17:10Z",
+        "url": "https://github.com/arif-banai/MusicBot/releases/tag/v0.6.2"
+      },
+      {
+        "tag": "v0.6.1",
+        "name": "v0.6.1",
+        "date": "2026-01-22T19:30:29Z",
+        "url": "https://github.com/arif-banai/MusicBot/releases/tag/v0.6.1"
+      },
+      {
+        "tag": "v0.6.0",
+        "name": "v0.6.0",
+        "date": "2026-01-22T09:13:19Z",
+        "url": "https://github.com/arif-banai/MusicBot/releases/tag/v0.6.0"
+      },
+      {
+        "tag": "v0.5.2",
+        "name": "v0.5.2",
+        "date": "2025-12-29T15:08:24Z",
+        "url": "https://github.com/arif-banai/MusicBot/releases/tag/v0.5.2"
+      },
+      {
+        "tag": "v0.5.1",
+        "name": "v0.5.1",
+        "date": "2025-12-24T04:34:18Z",
+        "url": "https://github.com/arif-banai/MusicBot/releases/tag/v0.5.1"
+      }
+    ]
+  },
+  "latestPush": {
+    "repo": "MusicBot",
+    "message": "Docs site: search titles, structured data, llms.txt, Search Console tag (#103)",
+    "date": "2026-12-01T06:24:12Z",
+    "url": "https://github.com/arif-banai/MusicBot/commit/ae1d1a75b478b92900aebb6c5c8532d04348deb9"
+  },
+  "activity": {
+    "window": {
+      "from": "2026-09-03",
+      "to": "2026-12-01"
+    },
+    "byRepo": {
+      "MusicBot": {
+        "2026-12-01": 2,
+        "2026-11-23": 1,
+        "2026-11-18": 1,
+        "2026-11-17": 1,
+        "2026-11-15": 1
+      },
+      "unraid-templates": {
+        "2026-12-01": 2
+      }
+    }
+  }
+}

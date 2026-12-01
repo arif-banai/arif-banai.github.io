@@ -1,0 +1,180 @@
+---
+import Base from '../components/Base.astro';
+import { loadSite } from '../lib/load';
+import { rolesByKind } from '../lib/data';
+import { safeJson } from '../lib/json';
+import { assertNoDrafts } from '../lib/copy';
+import { isShipped } from '../lib/views';
+
+const { work, profile, gh } = loadSite();
+if (isShipped('api')) assertNoDrafts({ roles: rolesByKind(work.roles, 'software', 'apprenticeship', 'early'), featured: profile.featured, hand: profile.handProjects }, 'api');
+
+const endpoints = [
+  { id: 'experience', method: 'GET', path: '/experience', file: '/api/experience.json', doc: 'Where Arif has worked, newest first. Software roles only.', params: [{ name: 'include', value: 'early', note: 'Adds the apprenticeship and pre-software jobs.', file: '/api/experience-all.json' }] },
+  { id: 'projects', method: 'GET', path: '/projects', file: '/api/projects.json', doc: 'Featured projects with live GitHub stars and releases, plus everything else public.', params: [] },
+  { id: 'status', method: 'GET', path: '/status', file: '/api/status.json', doc: 'Current operational status, including the latest public push and the state of the sleep schedule.', params: [] },
+  { id: 'hobbies', method: 'GET', path: '/hobbies', file: '/api/hobbies.json', doc: 'What Arif does away from a keyboard, and the languages Arif speaks.', params: [] },
+  { id: 'education', method: 'GET', path: '/education', file: '/api/education.json', doc: 'Schools and degrees.', params: [] },
+  { id: 'coffee', method: 'POST', path: '/coffee', file: null, doc: 'Requests a coffee. Simulated in your browser; nothing is sent anywhere.', params: [] },
+  { id: 'contact', method: 'POST', path: '/contact', file: null, doc: 'Returns the ways to reach Arif. Simulated in your browser; nothing is sent anywhere.', params: [] },
+];
+const simulated = {
+  coffee: { status: 418, statusText: "I'm a teapot", body: { error: "I'm a teapot", detail: 'This server only brews backend services. Try GET /projects.' } },
+  contact: { status: 200, statusText: 'OK', body: { links: profile.links } },
+};
+---
+<Base
+  title="Arif API: documentation"
+  description="Arif Banai, documented as a REST API. Real JSON, generated from the same data as the rest of the site."
+  fonts={['IBM+Plex+Sans:wght@400;600;700', 'IBM+Plex+Mono:wght@400;600']}
+  bar="api"
+  bodyClass="api-page"
+>
+  <div class="shell">
+    <aside>
+      <p class="title">Arif API</p>
+      <p class="ver">v{gh.fetchedAt.slice(0, 10).replaceAll('-', '.')} · No key required</p>
+      <nav aria-label="Endpoints">
+        <ul>
+          {endpoints.map((e, i) => (
+            <li>
+              <button type="button" class="ep" data-ep={e.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <span class={`m ${e.method.toLowerCase()}`}>{e.method}</span><span class="p">{e.path}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <p class="base">Base URL<br /><code>https://arif-banai.github.io/api</code></p>
+    </aside>
+
+    <main id="main">
+      {endpoints.map((e, i) => (
+        <section class="doc" data-doc={e.id} hidden={i !== 0}>
+          <h1><span class={`m ${e.method.toLowerCase()}`}>{e.method}</span> {e.path}</h1>
+          <p class="d">{e.doc}</p>
+          {e.params.length > 0 && (
+            <div class="params">
+              <h2>Query parameters</h2>
+              {e.params.map((p) => (
+                <label><input type="checkbox" data-param-file={p.file} /> <code>{p.name}={p.value}</code> {p.note}</label>
+              ))}
+            </div>
+          )}
+          <button type="button" class="try" data-try={e.id} data-file={e.file ?? ''}>Try it out</button>
+          {e.file && <p class="curl"><code>curl https://arif-banai.github.io{e.file}</code></p>}
+        </section>
+      ))}
+
+      <section class="response">
+        <h2>Response</h2>
+        <p class="line" id="resline" aria-live="polite">Press "Try it out" to send a request.</p>
+        <pre id="resbody" tabindex="0"><code></code></pre>
+      </section>
+    </main>
+  </div>
+
+  <script type="application/json" id="simulated" set:html={safeJson(simulated)} />
+</Base>
+
+<script>
+  const sim = JSON.parse(document.getElementById('simulated')!.textContent || '{}');
+  const line = document.getElementById('resline')!;
+  const out = document.querySelector('#resbody code')!;
+
+  function show(id: string) {
+    document.querySelectorAll<HTMLButtonElement>('.ep').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ep === id)));
+    document.querySelectorAll<HTMLElement>('.doc').forEach((d) => { d.hidden = d.dataset.doc !== id; });
+  }
+
+  // JSON with token colors, built with textContent only.
+  function render(value: unknown) {
+    out.textContent = '';
+    const text = JSON.stringify(value, null, 2);
+    const re = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?)/g;
+    let last = 0;
+    for (const m of text.matchAll(re)) {
+      out.append(text.slice(last, m.index));
+      const span = document.createElement('span');
+      span.className = m[1] ? (m[2] ? 'k' : 's') : m[3] ? 'b' : 'n';
+      span.textContent = m[1] ?? m[0];
+      out.append(span);
+      if (m[2]) out.append(m[2]);
+      last = (m.index ?? 0) + m[0].length;
+    }
+    out.append(text.slice(last));
+  }
+
+  async function tryIt(btn: HTMLButtonElement) {
+    const id = btn.dataset.try!;
+    const doc = btn.closest('.doc')!;
+    const param = doc.querySelector<HTMLInputElement>('input[data-param-file]');
+    const file = param?.checked ? param.dataset.paramFile! : btn.dataset.file;
+    line.textContent = 'Sending…';
+    if (!file) {
+      const s = sim[id];
+      line.textContent = `${s.status} ${s.statusText} · simulated in your browser`;
+      render(s.body);
+      return;
+    }
+    const t0 = performance.now();
+    try {
+      const res = await fetch(file, { cache: 'no-store' });
+      const body = await res.text();
+      const ms = Math.round(performance.now() - t0);
+      const kb = (new Blob([body]).size / 1024).toFixed(1);
+      line.textContent = `${res.status} ${res.statusText || 'OK'} · ${ms} ms · ${kb} KB · GET ${file}`;
+      render(JSON.parse(body));
+    } catch {
+      line.textContent = 'Request failed. Check your connection and try again.';
+      out.textContent = '';
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.ep').forEach((b) => b.addEventListener('click', () => show(b.dataset.ep!)));
+  document.querySelectorAll<HTMLButtonElement>('.try').forEach((b) => b.addEventListener('click', () => tryIt(b)));
+</script>
+
+<style>
+  :global(body.api-page) { background: #F3F6FA; color: #18233A; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.5; }
+  .shell { display: grid; grid-template-columns: 270px 1fr; min-height: calc(100vh - 46px); }
+  aside { background: #E4EAF2; padding: 28px 18px; border-right: 1px solid #CBD5E1; }
+  .title { font-size: 22px; font-weight: 700; margin: 0; }
+  .ver { font-size: 13px; color: #4A5872; margin: 2px 0 22px; }
+  aside ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .ep {
+    display: flex; gap: 10px; align-items: center; width: 100%; text-align: left;
+    font: 14px 'IBM Plex Mono', monospace; color: inherit; background: none; border: 0; border-radius: 6px; padding: 8px; cursor: pointer;
+  }
+  .ep:hover { background: #D6DEE9; }
+  .ep[aria-pressed='true'] { background: #fff; box-shadow: 0 1px 0 #C3CEDC; }
+  .m { display: inline-block; font: 600 11px 'IBM Plex Mono', monospace; color: #fff; padding: 2px 6px; border-radius: 4px; min-width: 44px; text-align: center; }
+  .get { background: #1F6FD8; }
+  .post { background: #B8561C; }
+  .base { font-size: 13px; color: #4A5872; margin-top: 26px; }
+  .base code { font-family: 'IBM Plex Mono', monospace; color: #18233A; }
+
+  main { padding: 32px clamp(18px, 4vw, 44px); max-width: 900px; }
+  h1 { font: 600 22px 'IBM Plex Mono', monospace; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+  h1 .m { font-size: 13px; padding: 3px 8px; }
+  .d { margin: 0 0 18px; max-width: 64ch; }
+  h2 { font-size: 13px; font-weight: 700; color: #4A5872; margin: 0 0 8px; }
+  .params { background: #fff; border: 1px solid #D5DDE8; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; }
+  .params label { font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+  .params code, .curl code { font-family: 'IBM Plex Mono', monospace; font-size: 14px; }
+  .try { font: 600 14px 'IBM Plex Sans', sans-serif; background: #18233A; color: #fff; border: 0; border-radius: 6px; padding: 9px 16px; cursor: pointer; }
+  .try:hover { background: #2B3A5C; }
+  .curl { color: #4A5872; margin: 14px 0 0; overflow-x: auto; }
+  .response { margin-top: 30px; }
+  .line { font: 14px 'IBM Plex Mono', monospace; margin: 0 0 8px; color: #2A3D60; }
+  pre { margin: 0; background: #18233A; color: #DCE6F5; border-radius: 8px; padding: 16px 18px; font: 13.5px/1.6 'IBM Plex Mono', monospace; overflow: auto; max-height: 60vh; min-height: 120px; }
+  pre :global(.k) { color: #8EC5FF; }
+  pre :global(.s) { color: #B5E48C; }
+  pre :global(.n) { color: #FFC46B; }
+  pre :global(.b) { color: #F79FC2; }
+  @media (max-width: 760px) {
+    .shell { grid-template-columns: 1fr; }
+    aside { border-right: 0; border-bottom: 1px solid #CBD5E1; }
+    aside ul { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  }
+</style>

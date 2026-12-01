@@ -1,0 +1,128 @@
+---
+import Base from '../components/Base.astro';
+import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
+import { loadSite } from '../lib/load';
+import { currentRole, featuredProjects, rolesByKind, totalExperienceYears, txt, yearOf } from '../lib/data';
+import { safeJson } from '../lib/json';
+import { assertNoDrafts } from '../lib/copy';
+import { isShipped } from '../lib/views';
+
+const { work, profile, stories, gh } = loadSite();
+if (isShipped('card')) assertNoDrafts({ facts: stories.facts, card: stories.card }, 'card');
+
+const job = currentRole(work.roles);
+const seasons = rolesByKind(work.roles, 'software').map((r) => ({
+  season: r.end ? (yearOf(r.start) === yearOf(r.end) ? yearOf(r.start) : `${yearOf(r.start)}–${yearOf(r.end).slice(2)}`) : `${yearOf(r.start)}–`,
+  team: r.short,
+  pos: r.title.replace('Software Engineer', 'SWE').replace('Backend Engineer', 'Backend').replace('Software Developer', 'Dev').replace('Software Associate', 'Assoc.'),
+}));
+const stars = featuredProjects(profile, gh).reduce((n, p) => n + (p.stars ?? 0), 0);
+const years = totalExperienceYears(work.roles, new Date());
+const facts = stories.facts.map((f) => f.text);
+const num = String(new Date().getFullYear()).slice(2);
+---
+<Base
+  title="Arif Banai trading card"
+  description="Arif Banai as a collectible trading card, with career stats by season on the back."
+  fonts={['Barlow+Condensed:wght@500;700;800', 'Oswald:wght@500;700']}
+  bar="card"
+  bodyClass="card-page"
+>
+  <main id="main">
+    <div class="stage">
+      <div class="card" id="card">
+        <section class="face front" aria-label="Front of card">
+          <div class="foil">
+            <div class="inner">
+              <div class="photo">
+                <span class="team">{profile.teamShort}</span>
+                <PhotoPlaceholder shape="rect" />
+              </div>
+              <div class="plate">
+                <p class="nm">{profile.name.toUpperCase()}</p>
+                <p class="pos">{profile.headline}, {profile.city}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="face back" aria-label="Back of card">
+          <div class="inner backin">
+            <div class="bh"><span class="no">No. {num}</span><h2>{profile.name}</h2></div>
+            <p class="bio">{job.title}, {job.company}. {txt(stories.card.tagline)}</p>
+            <table>
+              <caption class="sr-only">Career stats by season</caption>
+              <thead><tr><th scope="col">Season</th><th scope="col">Team</th><th scope="col">Pos</th></tr></thead>
+              <tbody>{seasons.map((s) => <tr><td>{s.season}</td><td>{s.team}</td><td>{s.pos}</td></tr>)}</tbody>
+              <tfoot><tr><td>Career</td><td>{years} yrs</td><td>★ {stars}</td></tr></tfoot>
+            </table>
+            <div class="fact">
+              <p class="fq">Did you know?</p>
+              <p id="fact">{facts[0]}</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="controls">
+      <button type="button" id="flip" aria-controls="card" aria-pressed="false">Flip card</button>
+      <button type="button" id="next">Another fact</button>
+    </div>
+    <p class="note">★ counts are live GitHub stars across featured projects.</p>
+  </main>
+  <script type="application/json" id="facts" set:html={safeJson(facts)} />
+</Base>
+
+<script>
+  const card = document.getElementById('card')!;
+  const flip = document.getElementById('flip')!;
+  const facts: string[] = JSON.parse(document.getElementById('facts')!.textContent || '[]');
+  const factEl = document.getElementById('fact')!;
+  let i = 0;
+  const setFlipped = (on: boolean) => {
+    card.classList.toggle('flipped', on);
+    flip.setAttribute('aria-pressed', String(on));
+    flip.textContent = on ? 'Flip to front' : 'Flip card';
+  };
+  flip.addEventListener('click', () => setFlipped(!card.classList.contains('flipped')));
+  document.getElementById('next')!.addEventListener('click', () => {
+    i = (i + 1) % facts.length;
+    factEl.textContent = facts[i];
+    setFlipped(true);
+  });
+</script>
+
+<style>
+  :global(body.card-page) {
+    background: radial-gradient(ellipse at 50% 30%, #2C5240, #183025 70%); color: #F4EFE2; min-height: 100vh;
+    font-family: 'Barlow Condensed', system-ui, sans-serif; font-size: 18px;
+  }
+  main { padding: 40px 16px 56px; display: flex; flex-direction: column; align-items: center; }
+  .stage { perspective: 1400px; }
+  .card { position: relative; width: min(84vw, 330px); aspect-ratio: 2.5 / 3.5; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2, .7, .2, 1); transform: rotate(-2deg); }
+  .card.flipped { transform: rotateY(180deg) rotate(2deg); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 16px; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); }
+  .back { transform: rotateY(180deg); background: #F4EFE2; color: #1d1d1d; }
+  .foil { height: 100%; border-radius: 16px; padding: 11px; background: conic-gradient(from 210deg, #ff9a9e, #fad0c4, #a1c4fd, #c2e9fb, #d4fc79, #fbc2eb, #ff9a9e); }
+  .inner { height: 100%; border-radius: 9px; background: #F4EFE2; overflow: hidden; display: flex; flex-direction: column; }
+  .photo { flex: 1; position: relative; background: linear-gradient(160deg, #5A8DEE, #2B4C9B); color: #DCE6FF; padding: 22px; }
+  .team { position: absolute; top: 10px; right: 10px; z-index: 1; background: #B3202E; color: #fff; font-weight: 800; font-size: 15px; padding: 3px 9px; border-radius: 3px; letter-spacing: .05em; }
+  .plate { background: #B3202E; color: #fff; padding: 10px 14px 12px; }
+  .nm { margin: 0; font-size: 36px; font-weight: 800; line-height: .95; letter-spacing: .01em; }
+  .pos { margin: 4px 0 0; font-size: 17px; font-weight: 500; }
+  .backin { padding: 16px 18px; border: 3px solid #E63946; height: 100%; border-radius: 16px; }
+  .bh { display: flex; align-items: baseline; gap: 10px; border-bottom: 3px solid #1d1d1d; padding-bottom: 4px; }
+  .no { font-family: 'Oswald', sans-serif; font-size: 14px; color: #E63946; font-weight: 700; }
+  h2 { margin: 0; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.1; }
+  .bio { margin: 6px 0 8px; font-size: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 17px; font-variant-numeric: tabular-nums; }
+  th { text-align: left; border-bottom: 2px solid #1d1d1d; font-weight: 800; }
+  td { border-bottom: 1px solid #D8D0BB; padding: 1px 0; }
+  tfoot td { border-bottom: 0; border-top: 2px solid #1d1d1d; font-weight: 800; }
+  .fact { margin-top: 10px; background: #1d1d1d; color: #F4EFE2; border-radius: 6px; padding: 8px 10px; font-size: 16px; line-height: 1.25; }
+  .fact p { margin: 0; }
+  .fq { color: #FFD23F; font-weight: 800; }
+  .controls { display: flex; gap: 10px; margin-top: 28px; }
+  .controls button { font: 700 18px 'Barlow Condensed', sans-serif; cursor: pointer; border: 0; border-radius: 8px; padding: 9px 18px; background: #F4EFE2; color: #183025; }
+  .controls button:hover { background: #fff; }
+  .note { font-size: 15px; opacity: .8; margin-top: 14px; }
+</style>

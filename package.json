@@ -1,0 +1,21 @@
+{
+  "name": "arif-banai-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "fetch": "node scripts/fetch-github.mjs",
+    "check-dist": "node scripts/check-dist.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.4.13",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

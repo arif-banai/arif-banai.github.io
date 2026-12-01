@@ -1,0 +1,57 @@
+---
+import SwitcherBar from './SwitcherBar.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Google Fonts css2 `family=` params, e.g. "Hanken+Grotesk:wght@400;800" */
+  fonts?: string[];
+  /** View id: renders the "View Arif as" bar with this view highlighted. */
+  bar?: string;
+  bodyClass?: string;
+}
+
+const { title, description, fonts = [], bar, bodyClass } = Astro.props;
+const fontHref = fonts.length
+  ? `https://fonts.googleapis.com/css2?${fonts.map((f) => `family=${f}`).join('&')}&display=swap`
+  : null;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {fontHref && <link rel="preconnect" href="https://fonts.googleapis.com" />}
+    {fontHref && <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />}
+    {fontHref && <link rel="stylesheet" href={fontHref} />}
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#main">Skip to content</a>
+    {bar && <SwitcherBar current={bar} />}
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; }
+  img, svg { display: block; max-width: 100%; }
+  :focus-visible { outline: 3px solid #2F80ED; outline-offset: 3px; }
+  .skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: #fff; color: #000; padding: 8px 12px; }
+  .skip:focus { left: 8px; top: 8px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>

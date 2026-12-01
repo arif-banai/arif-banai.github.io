@@ -1,0 +1,102 @@
+# Everything about Arif that isn't a job. Hand-maintained.
+# Copy blocks ({text, draft}) stay draft: true until Arif approves them.
+
+name: Arif Banai
+handle: arif-banai
+headline: Backend software engineer
+city: Philadelphia
+region: Greater Philadelphia
+teamShort: SIG
+
+# Set to a path under /public (e.g. /images/arif.jpg) when a photo is ready.
+photo: null
+
+bio:
+  text: >-
+    I'm a backend software engineer in the Philadelphia area, currently at
+    Susquehanna. Before that I spent two years at DraftKings and built backend
+    services at Lendbuzz. Off the clock I maintain JMusicBot, a self-hosted
+    Discord music bot I forked and got playing again when it broke.
+  draft: true
+
+bio1999:
+  text: >-
+    hi!! i'm arif. i write backend code at susquehanna and keep a discord music
+    bot alive for people who host their own. i like chess, swimming and old
+    coins. thx 4 stopping by :)
+  draft: true
+
+links:
+  - label: GitHub
+    url: https://github.com/arif-banai
+  - label: LinkedIn
+    url: https://www.linkedin.com/in/arif-banai/
+
+education:
+  - school: Queens College (CUNY)
+    degree: BS, Computer Science
+    start: 2016
+    end: 2019
+    note: Alpha Epsilon Pi
+    city: NYC
+  - school: Bishop Hendricken High School
+    degree: High school diploma
+    start: 2011
+    end: 2015
+    note: null
+    city: null
+
+certifications:
+  - name: Triplebyte certified Generalist Software Engineer
+    date: 2019-10
+
+languages:
+  - English
+  - Russian
+
+# From the 2019 site; confirm they're still current.
+hobbies:
+  - Chess
+  - Swimming
+  - Coin collecting
+  - Nature walks
+
+# Public GitHub repos to feature, in order. Stats are pulled live.
+featured:
+  - repo: MusicBot
+    title: MusicBot
+    since: 2025-12
+    blurb:
+      text: My maintained fork of JMusicBot, a self-hosted Discord music bot. Docker images, Unraid template, docs site.
+      draft: true
+  - repo: EasyPool
+    title: EasyPool
+    since: 2020-05
+    blurb:
+      text: Set up HikariCP connection pools for different databases with less boilerplate.
+      draft: true
+  - repo: vShop3.0
+    title: vShop
+    since: 2015-11
+    blurb:
+      text: A player-run marketplace for Minecraft (Bukkit) servers, backed by MySQL or SQLite.
+      draft: true
+
+# Projects with no public repo. No live stats.
+handProjects:
+  - title: TruWalks
+    years: 2019 to 2020
+    since: 2019-09
+    blurb:
+      text: White-label booking site for dog-walking businesses. React, Express and MySQL.
+      draft: true
+
+# First commit of the original site.
+siteSince: 2019-08-10
+
+giscus:
+  repo: arif-banai/arif-banai.github.io
+  # Fill these in after Discussions + giscus are set up (giscus.app gives both IDs).
+  repoId: null
+  category: Guestbook
+  categoryId: null

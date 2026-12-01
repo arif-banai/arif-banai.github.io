@@ -1,0 +1,106 @@
+# Work history. Hand-maintained (LinkedIn can't be pulled automatically).
+# Seeded from LinkedIn Experience on 2026-12-01.
+# kind: software | apprenticeship | early
+# blurb: one line of copy. draft: true until Arif approves it.
+# When you change jobs: set `end` on the old role and add the new one at the top.
+
+roles:
+  - company: Susquehanna International Group
+    short: SIG
+    title: Software Engineer
+    start: 2026-05
+    end: null
+    location: Bala Cynwyd, PA
+    city: Philadelphia
+    mode: On-site
+    kind: software
+    blurb: null
+
+  - company: DraftKings
+    short: DraftKings
+    title: Software Engineer
+    start: 2023-11
+    end: 2025-10
+    location: Boston, MA
+    city: Boston
+    mode: Remote
+    kind: software
+    blurb: null
+
+  - company: Lendbuzz
+    short: Lendbuzz
+    title: Backend Engineer
+    start: 2022-08
+    end: 2023-11
+    location: Boston, MA
+    city: Boston
+    mode: Hybrid
+    kind: software
+    blurb:
+      text: Backend web development on PostgreSQL.
+      draft: true
+
+  - company: Infosys
+    short: Infosys
+    title: Software Developer
+    start: 2021-08
+    end: 2022-07
+    location: United States
+    city: null
+    mode: null
+    kind: software
+    blurb:
+      text: Python and relational databases.
+      draft: true
+
+  - company: Revature
+    short: Revature
+    title: Software Associate
+    start: 2021-04
+    end: 2021-08
+    location: null
+    city: null
+    mode: null
+    kind: software
+    blurb:
+      text: Scala, Spark and Hive. Built a COVID data analysis on Spark.
+      draft: true
+
+  - company: CUNY Tech Prep
+    short: CUNY Tech Prep
+    title: Student Developer
+    start: 2019-05
+    end: 2020-04
+    location: New York, NY
+    city: NYC
+    mode: null
+    kind: apprenticeship
+    blurb:
+      text: Competitive full-stack apprenticeship. React, Node, Express and PostgreSQL.
+      draft: true
+
+  - company: University of Rhode Island
+    short: URI
+    title: Information Security Intern
+    start: 2015-02
+    end: 2015-06
+    location: Kingston, RI
+    city: null
+    mode: null
+    kind: early
+    blurb:
+      text: Network monitoring to spot security risks on the campus network.
+      draft: true
+
+  - company: Subway
+    short: Subway
+    title: Manager
+    start: 2013-06
+    end: 2018-06
+    location: Pawtucket, RI
+    city: null
+    mode: null
+    kind: early
+    blurb:
+      text: Ran a store for five years. Training, scheduling, inventory.
+      draft: true

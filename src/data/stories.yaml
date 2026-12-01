@@ -1,0 +1,37 @@
+# Hand-written stories, facts and bot lines. Everything here must be true.
+# draft: true until Arif approves it.
+
+incidents:
+  - title: "Resolved: JMusicBot stopped playing"
+    date: 2026-01
+    body: >-
+      JMusicBot died with a cryptic encryption error and its maintainers were
+      stuck on the way forward. Forked it, updated the dependencies, swapped
+      archived packages for maintained ones, and shipped a working release.
+      Users from around the world wrote in within 24 hours.
+    draft: true
+
+facts:
+  - text: When JMusicBot broke, Arif forked it and got it playing again. Users wrote in within a day.
+    draft: true
+  - text: Arif speaks English and Russian.
+    draft: true
+  - text: Before software, Arif managed a Subway for five years.
+    draft: true
+  - text: Arif volunteered at an animal shelter for almost four years in high school.
+    draft: true
+  - text: Arif has been a Triplebyte-certified generalist software engineer since 2019.
+    draft: true
+
+card:
+  tagline:
+    text: "Bats: Java. Throws: Python."
+    draft: true
+
+bot:
+  about:
+    text: Backend software engineer in the Philadelphia area, currently at Susquehanna. Maintains JMusicBot on the side.
+    draft: true
+  hobbies:
+    text: Chess, swimming, coin collecting and nature walks.
+    draft: true
