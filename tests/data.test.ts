@@ -11,9 +11,13 @@ import {
   type Role,
   type Snapshot,
 } from '../src/lib/data';
+import { fileURLToPath } from 'node:url';
 import { loadSite } from '../src/lib/load';
 
-const site = loadSite();
+// Frozen copy of the data files, so editing src/data (a new job) never breaks the tests.
+const FIXTURES = fileURLToPath(new URL('./fixtures', import.meta.url));
+
+const site = loadSite(FIXTURES);
 
 const role = (o: Partial<Role>): Role => ({
   company: 'X', short: 'X', title: 'T', start: '2020-01', end: null,

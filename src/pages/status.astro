@@ -3,9 +3,10 @@ import Base from '../components/Base.astro';
 import { loadSite } from '../lib/load';
 import { activityDays, currentRole, fmtYm, latestPush, nyTime, parseYm, repoByName, rolesByKind, sleepStatus } from '../lib/data';
 import { assertNoDrafts } from '../lib/copy';
+import { isShipped } from '../lib/views';
 
 const { work, profile, stories, gh } = loadSite();
-assertNoDrafts({ incidents: stories.incidents }, 'status');
+if (isShipped('status')) assertNoDrafts({ incidents: stories.incidents }, 'status');
 
 const featured = profile.featured[0]?.repo ?? 'MusicBot';
 const mb = repoByName(gh, featured);
@@ -31,7 +32,7 @@ const rows: Row[] = [
   },
   {
     name: 'Open source: everything else', state: 'ok', label: 'Operational',
-    note: `${gh.repos.filter((r) => !r.fork).length} public repos.`,
+    note: `${gh.repos.filter((r) => !r.fork && r.name.toLowerCase() !== featured.toLowerCase()).length} other public repos.`,
     days: hasActivity ? otherDays : undefined,
   },
   {
@@ -139,7 +140,7 @@ const incidents = [
   h1 span { font-weight: 400; color: #5A6680; }
   .follow { font-size: 14px; font-weight: 600; border: 1px solid #D5DAE3; border-radius: 6px; padding: 7px 12px; text-decoration: none; color: #14213D; white-space: nowrap; }
   .banner { border-radius: 8px; padding: 20px 22px; font-size: 22px; font-weight: 800; color: #fff; margin: 26px 0 8px; background: #1F9D55; }
-  .banner.outage { background: #C98A00; }
+  .banner.outage { background: #8A5A00; }
   .meta { font-size: 14px; color: #5A6680; margin: 0 0 26px; }
   .comp { border: 1px solid #E3E6EC; border-radius: 8px; }
   .row { padding: 16px 18px; border-bottom: 1px solid #E3E6EC; }

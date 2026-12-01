@@ -2,10 +2,12 @@
 import Base from '../components/Base.astro';
 import { loadSite } from '../lib/load';
 import { rolesByKind } from '../lib/data';
+import { safeJson } from '../lib/json';
 import { assertNoDrafts } from '../lib/copy';
+import { isShipped } from '../lib/views';
 
 const { work, profile, gh } = loadSite();
-assertNoDrafts({ roles: rolesByKind(work.roles, 'software', 'apprenticeship', 'early'), featured: profile.featured, hand: profile.handProjects }, 'api');
+if (isShipped('api')) assertNoDrafts({ roles: rolesByKind(work.roles, 'software', 'apprenticeship', 'early'), featured: profile.featured, hand: profile.handProjects }, 'api');
 
 const endpoints = [
   { id: 'experience', method: 'GET', path: '/experience', file: '/api/experience.json', doc: 'Where Arif has worked, newest first. Software roles only.', params: [{ name: 'include', value: 'early', note: 'Adds the apprenticeship and pre-software jobs.', file: '/api/experience-all.json' }] },
@@ -64,15 +66,15 @@ const simulated = {
         </section>
       ))}
 
-      <section class="response" aria-live="polite">
+      <section class="response">
         <h2>Response</h2>
-        <p class="line" id="resline">Press "Try it out" to send a request.</p>
+        <p class="line" id="resline" aria-live="polite">Press "Try it out" to send a request.</p>
         <pre id="resbody" tabindex="0"><code></code></pre>
       </section>
     </main>
   </div>
 
-  <script type="application/json" id="simulated" set:html={JSON.stringify(simulated)} />
+  <script type="application/json" id="simulated" set:html={safeJson(simulated)} />
 </Base>
 
 <script>

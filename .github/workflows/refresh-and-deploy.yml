@@ -1,8 +1,9 @@
 name: Refresh and deploy
 
-# Daily: pull fresh GitHub data, commit the snapshot when it changed (this also keeps the
-# schedule alive; GitHub disables cron workflows after ~60 days without repo activity),
-# build, and deploy to Pages. Deploys only from master. Other branches build as a dry run.
+# Daily: pull fresh GitHub data, build, and deploy to Pages. When the data changed, the
+# snapshot is committed after the build passes; this also keeps the schedule alive
+# (GitHub disables cron workflows after ~60 days without repo activity).
+# Deploys only from master. Other branches build as a dry run.
 
 on:
   push:
@@ -11,11 +12,6 @@ on:
     - cron: '23 10 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
-
 concurrency:
   group: refresh-and-deploy-${{ github.ref }}
   cancel-in-progress: false
@@ -23,10 +19,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -44,6 +42,16 @@ jobs:
         if: steps.fetch.outcome == 'failure'
         run: echo "::warning::GitHub fetch failed; building from the committed snapshot."
 
+      - run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          # master deploys refuse unapproved draft copy on shipped views.
+          STRICT_COPY: ${{ github.ref == 'refs/heads/master' && '1' || '' }}
+
+      - run: node scripts/check-dist.mjs
+
       - name: Commit the snapshot
         if: github.ref == 'refs/heads/master' && steps.fetch.outcome == 'success' && steps.fetch.outputs.changed == 'true'
         run: |
@@ -51,19 +59,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/data/github.json
           git commit -m "chore: refresh GitHub snapshot"
-          git push
+          git pull --rebase origin master
+          git push origin HEAD:master
 
-      - run: npm test
-
-      - name: Build
-        run: npm run build
-        env:
-          # master deploys refuse unapproved draft copy.
-          STRICT_COPY: ${{ github.ref == 'refs/heads/master' && '1' || '' }}
-
-      - run: node scripts/check-dist.mjs
-
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -71,9 +70,12 @@ jobs:
     if: github.ref == 'refs/heads/master'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

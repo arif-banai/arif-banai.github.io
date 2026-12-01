@@ -23,9 +23,14 @@ facts:
   - text: Arif has been a Triplebyte-certified generalist software engineer since 2019.
     draft: true
 
+card:
+  tagline:
+    text: "Bats: Java. Throws: Python."
+    draft: true
+
 bot:
   about:
-    text: Backend software engineer in the Philadelphia area, currently at Susquehanna. Maintains JMusicBot in his spare time.
+    text: Backend software engineer in the Philadelphia area, currently at Susquehanna. Maintains JMusicBot on the side.
     draft: true
   hobbies:
     text: Chess, swimming, coin collecting and nature walks.

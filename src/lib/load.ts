@@ -15,18 +15,20 @@ const EMPTY_SNAPSHOT: Snapshot = {
   repos: [], releases: {}, latestPush: null, activity: { window: null, byRepo: {} },
 };
 
-let cache: SiteData | null = null;
+const cache = new Map<string, SiteData>();
 
 export function loadSite(root = process.cwd()): SiteData {
-  if (cache) return cache;
+  const hit = cache.get(root);
+  if (hit) return hit;
   const dir = join(root, 'src', 'data');
   const y = (f: string) => parse(readFileSync(join(dir, f), 'utf8'));
   const ghPath = join(dir, 'github.json');
-  cache = {
+  const data: SiteData = {
     work: y('work.yaml'),
     profile: y('profile.yaml'),
     stories: y('stories.yaml'),
     gh: existsSync(ghPath) ? JSON.parse(readFileSync(ghPath, 'utf8')) : EMPTY_SNAPSHOT,
   };
-  return cache;
+  cache.set(root, data);
+  return data;
 }

@@ -32,7 +32,7 @@ export function apiPayloads(site: SiteData): Record<string, unknown> {
       snapshotTakenAt: gh.fetchedAt,
     },
     status: {
-      overall: 'operational',
+      overall: sleepStatus(push?.date ?? null) === 'outage' ? 'partial_outage' : 'operational',
       dayJob: { employer: current.company, status: 'operational' },
       latestPush: push,
       sleepSchedule: sleepStatus(push?.date ?? null),

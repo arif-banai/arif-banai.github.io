@@ -61,3 +61,14 @@ describe('normalizers', () => {
     expect(out).toEqual({ MusicBot: { '2026-11-30': 3 } });
   });
 });
+
+describe('isOwnCommit', () => {
+  it('accepts the owner and rejects bots and other contributors', async () => {
+    // @ts-expect-error plain .mjs module
+    const { isOwnCommit } = await import('../scripts/github-lib.mjs');
+    expect(isOwnCommit({ author: { login: 'arif-banai' } }, 'arif-banai')).toBe(true);
+    expect(isOwnCommit({ author: { login: 'github-actions[bot]' } }, 'arif-banai')).toBe(false);
+    expect(isOwnCommit({ author: { login: 'mwessman' } }, 'arif-banai')).toBe(false);
+    expect(isOwnCommit({ author: null }, 'arif-banai')).toBe(false);
+  });
+});

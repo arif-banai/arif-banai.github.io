@@ -2,10 +2,12 @@
 import Base from '../components/Base.astro';
 import { loadSite } from '../lib/load';
 import { featuredProjects, latestPush, roleSpan, rolesByKind, txt } from '../lib/data';
+import { safeJson } from '../lib/json';
 import { assertNoDrafts } from '../lib/copy';
+import { isShipped } from '../lib/views';
 
 const { work, profile, stories, gh } = loadSite();
-assertNoDrafts({ bot: stories.bot }, 'bot');
+if (isShipped('bot')) assertNoDrafts({ bot: stories.bot }, 'bot');
 
 type Embed = { title: string; text?: string; rows?: [string, string][]; link?: { label: string; url: string }; footer?: string; np?: boolean };
 type Reply = { text?: string; embed?: Embed };
@@ -65,7 +67,7 @@ const buttons = ['!about', '!work', '!projects', '!np', '!hobbies', '!contact', 
     </main>
   </div>
 
-  <script type="application/json" id="commands" set:html={JSON.stringify(commands)} />
+  <script type="application/json" id="commands" set:html={safeJson(commands)} />
 </Base>
 
 <script>

@@ -51,7 +51,7 @@ const span = (s: string, e: string | null) => `${fmtYm(s)} to ${e ? fmtYm(e) : '
         <div class="hero-text">
           <h1>{profile.name}</h1>
           <p class="lede">{txt(profile.bio)}</p>
-          <p class="also">
+          {views.length > 0 && <p class="also">
             Also available as{' '}
             {views.map((v, i) => (
               <>
@@ -59,7 +59,7 @@ const span = (s: string, e: string | null) => `${fmtYm(s)} to ${e ? fmtYm(e) : '
                 {i < views.length - 2 ? ', ' : i === views.length - 2 ? ' and ' : '.'}
               </>
             ))}
-          </p>
+          </p>}
         </div>
         <div class="hero-photo"><PhotoPlaceholder /></div>
       </section>
@@ -142,7 +142,7 @@ const span = (s: string, e: string | null) => `${fmtYm(s)} to ${e ? fmtYm(e) : '
     </main>
 
     <footer>
-      GitHub data refreshed {new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date(gh.fetchedAt))}.
+      Rebuilt daily from GitHub; last built {new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'America/New_York' }).format(now)}.
       Built with Astro; the source is <a href="https://github.com/arif-banai/arif-banai.github.io">on GitHub</a>.
     </footer>
   </div>

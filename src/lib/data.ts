@@ -64,6 +64,7 @@ export interface Profile {
 export interface Stories {
   incidents: { title: string; date: string; body: string; draft?: boolean }[];
   facts: { text: string; draft?: boolean }[];
+  card: { tagline: Copy };
   bot: { about: Copy; hobbies: Copy };
 }
 

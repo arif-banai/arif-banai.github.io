@@ -14,9 +14,11 @@ export const VIEWS: View[] = [
 ];
 
 export const shippedViews = () => VIEWS.filter((v) => v.shipped);
+export const isShipped = (id: string) => VIEWS.some((v) => v.id === id && v.shipped);
 
 export function nextView(id: string): View {
   const list = shippedViews();
+  if (!list.length) return { id: 'plain', path: '/', label: 'Plain', hero: 'a plain page', shipped: true };
   const i = list.findIndex((v) => v.id === id);
   return list[(i + 1) % list.length];
 }

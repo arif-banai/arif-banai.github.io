@@ -3,10 +3,10 @@ import Base from '../components/Base.astro';
 import { loadSite } from '../lib/load';
 import { daysBetween, featuredProjects, txt } from '../lib/data';
 import { assertNoDrafts } from '../lib/copy';
-import { nextView } from '../lib/views';
+import { isShipped, nextView } from '../lib/views';
 
 const { profile, gh } = loadSite();
-assertNoDrafts({ bio1999: profile.bio1999 }, '1999');
+if (isShipped('1999')) assertNoDrafts({ bio1999: profile.bio1999 }, '1999');
 
 const days = daysBetween(profile.siteSince, new Date().toISOString());
 const digits = String(days).padStart(7, '0');
@@ -23,7 +23,8 @@ const projects = featuredProjects(profile, gh).filter((p) => p.url);
   bodyClass="y2k-page"
 >
   <main id="main">
-    <div class="marquee" aria-label="Welcome to Arif's homepage. Now serving backend engineering. Sign my guestbook.">
+    <div class="marquee">
+      <p class="sr-only">Welcome to Arif's homepage. Now serving backend engineering. Sign my guestbook.</p>
       <p aria-hidden="true"><span>★ WELCOME TO ARIF'S HOMEPAGE ★ NOW SERVING: BACKEND ENGINEERING ★ SIGN MY GUESTBOOK ★ BEST VIEWED IN ANY BROWSER ★&nbsp;</span><span>★ WELCOME TO ARIF'S HOMEPAGE ★ NOW SERVING: BACKEND ENGINEERING ★ SIGN MY GUESTBOOK ★ BEST VIEWED IN ANY BROWSER ★&nbsp;</span></p>
     </div>
 

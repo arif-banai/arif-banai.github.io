@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { buildStations, layoutLine } from '../src/lib/line';
+import { fileURLToPath } from 'node:url';
 import { loadSite } from '../src/lib/load';
 
-const { work, profile } = loadSite();
+// Frozen copy of the data files, so editing src/data (a new job) never breaks the tests.
+const FIXTURES = fileURLToPath(new URL('./fixtures', import.meta.url));
+
+const { work, profile } = loadSite(FIXTURES);
 
 describe('the Arif Line', () => {
   const stations = buildStations(work.roles, profile);

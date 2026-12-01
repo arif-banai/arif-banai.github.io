@@ -2,11 +2,13 @@
 import Base from '../components/Base.astro';
 import PhotoPlaceholder from '../components/PhotoPlaceholder.astro';
 import { loadSite } from '../lib/load';
-import { currentRole, featuredProjects, rolesByKind, totalExperienceYears, yearOf } from '../lib/data';
+import { currentRole, featuredProjects, rolesByKind, totalExperienceYears, txt, yearOf } from '../lib/data';
+import { safeJson } from '../lib/json';
 import { assertNoDrafts } from '../lib/copy';
+import { isShipped } from '../lib/views';
 
 const { work, profile, stories, gh } = loadSite();
-assertNoDrafts({ facts: stories.facts }, 'card');
+if (isShipped('card')) assertNoDrafts({ facts: stories.facts, card: stories.card }, 'card');
 
 const job = currentRole(work.roles);
 const seasons = rolesByKind(work.roles, 'software').map((r) => ({
@@ -46,7 +48,7 @@ const num = String(new Date().getFullYear()).slice(2);
         <section class="face back" aria-label="Back of card">
           <div class="inner backin">
             <div class="bh"><span class="no">No. {num}</span><h2>{profile.name}</h2></div>
-            <p class="bio">{job.title}, {job.company}. Bats: Java. Throws: Python.</p>
+            <p class="bio">{job.title}, {job.company}. {txt(stories.card.tagline)}</p>
             <table>
               <caption class="sr-only">Career stats by season</caption>
               <thead><tr><th scope="col">Season</th><th scope="col">Team</th><th scope="col">Pos</th></tr></thead>
@@ -67,7 +69,7 @@ const num = String(new Date().getFullYear()).slice(2);
     </div>
     <p class="note">★ counts are live GitHub stars across featured projects.</p>
   </main>
-  <script type="application/json" id="facts" set:html={JSON.stringify(facts)} />
+  <script type="application/json" id="facts" set:html={safeJson(facts)} />
 </Base>
 
 <script>
@@ -103,8 +105,8 @@ const num = String(new Date().getFullYear()).slice(2);
   .foil { height: 100%; border-radius: 16px; padding: 11px; background: conic-gradient(from 210deg, #ff9a9e, #fad0c4, #a1c4fd, #c2e9fb, #d4fc79, #fbc2eb, #ff9a9e); }
   .inner { height: 100%; border-radius: 9px; background: #F4EFE2; overflow: hidden; display: flex; flex-direction: column; }
   .photo { flex: 1; position: relative; background: linear-gradient(160deg, #5A8DEE, #2B4C9B); color: #DCE6FF; padding: 22px; }
-  .team { position: absolute; top: 10px; right: 10px; z-index: 1; background: #E63946; color: #fff; font-weight: 800; font-size: 15px; padding: 3px 9px; border-radius: 3px; letter-spacing: .05em; }
-  .plate { background: #E63946; color: #fff; padding: 10px 14px 12px; }
+  .team { position: absolute; top: 10px; right: 10px; z-index: 1; background: #B3202E; color: #fff; font-weight: 800; font-size: 15px; padding: 3px 9px; border-radius: 3px; letter-spacing: .05em; }
+  .plate { background: #B3202E; color: #fff; padding: 10px 14px 12px; }
   .nm { margin: 0; font-size: 36px; font-weight: 800; line-height: .95; letter-spacing: .01em; }
   .pos { margin: 4px 0 0; font-size: 17px; font-weight: 500; }
   .backin { padding: 16px 18px; border: 3px solid #E63946; height: 100%; border-radius: 16px; }

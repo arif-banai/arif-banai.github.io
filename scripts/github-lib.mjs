@@ -72,3 +72,9 @@ export function mergeKeepalive(prev, next, now = new Date()) {
   }
   return { snapshot: { ...next, fetchedAt: same ? prev.fetchedAt : stamp, lastChecked: stamp }, changed: true };
 }
+
+/** A REST commit object authored by `user` (not a bot, not another contributor). */
+export function isOwnCommit(c, user) {
+  const login = c?.author?.login ?? '';
+  return login.toLowerCase() === String(user).toLowerCase() && !/\[bot\]$/i.test(login);
+}

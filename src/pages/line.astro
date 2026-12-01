@@ -1,6 +1,7 @@
 ---
 import Base from '../components/Base.astro';
 import { loadSite } from '../lib/load';
+import { safeJson } from '../lib/json';
 import { buildStations, layoutLine, linePath, LINES, type LineId, type Placed } from '../lib/line';
 
 const { work, profile } = loadSite();
@@ -72,7 +73,7 @@ const label = (p: Placed) => (p.labelAbove ? p.y - 24 : p.y + 38);
     </ol>
   </main>
 
-  <script type="application/json" id="stations" set:html={JSON.stringify(placed.map((s) => ({ id: s.id, name: s.name, sub: s.sub, line: LINES[s.line].name, url: s.url, here: s.here })))} />
+  <script type="application/json" id="stations" set:html={safeJson(placed.map((s) => ({ id: s.id, name: s.name, sub: s.sub, line: LINES[s.line].name, url: s.url, here: s.here })))} />
 </Base>
 
 <script>

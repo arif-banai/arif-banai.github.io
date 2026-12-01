@@ -8,7 +8,7 @@
 import { appendFileSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { mergeKeepalive, normalizeActivity, normalizeReleases, normalizeRepos, validateSnapshot } from './github-lib.mjs';
+import { isOwnCommit, mergeKeepalive, normalizeActivity, normalizeReleases, normalizeRepos, validateSnapshot } from './github-lib.mjs';
 
 const root = process.cwd();
 const OUT = join(root, 'src', 'data', 'github.json');
@@ -43,37 +43,45 @@ async function graphql(query, variables) {
 async function main() {
   const repos = normalizeRepos(await rest(`/users/${USER}/repos?type=owner&per_page=100&sort=pushed`));
 
+  const prev = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : null;
+
+  // Releases for featured repos. On an error, keep that repo's previous releases.
   const releases = {};
   for (const f of profile.featured) {
     try {
       const rel = normalizeReleases(await rest(`/repos/${USER}/${f.repo}/releases?per_page=10`));
       if (rel.length) releases[f.repo] = rel;
     } catch (e) {
-      console.warn(`releases for ${f.repo} skipped: ${e.message}`);
+      console.warn(`releases for ${f.repo} failed, keeping previous: ${e.message}`);
+      if (prev?.releases?.[f.repo]) releases[f.repo] = prev.releases[f.repo];
     }
   }
 
-  // Latest public push: the most recently pushed non-fork repo, then its newest commit.
+  // Latest public push by Arif (not bots or other contributors): newest commit
+  // authored by USER across the most recently pushed non-fork repos.
   let latestPush = null;
-  const newest = repos.filter((r) => !r.fork && r.name !== `${USER}.github.io`)
-    .sort((a, b) => Date.parse(b.pushedAt) - Date.parse(a.pushedAt))[0];
-  if (newest) {
+  let pushFailed = false;
+  const recent = repos.filter((r) => !r.fork && r.name !== `${USER}.github.io`)
+    .sort((a, b) => Date.parse(b.pushedAt) - Date.parse(a.pushedAt)).slice(0, 5);
+  for (const r of recent) {
     try {
-      const [c] = await rest(`/repos/${USER}/${newest.name}/commits?per_page=1`);
-      if (c) {
-        latestPush = {
-          repo: newest.name,
-          message: String(c.commit?.message ?? '').split('\n')[0].slice(0, 120),
-          date: c.commit?.committer?.date ?? c.commit?.author?.date ?? newest.pushedAt,
-          url: c.html_url,
-        };
+      const commits = await rest(`/repos/${USER}/${r.name}/commits?author=${USER}&per_page=5`);
+      const c = commits.find((x) => isOwnCommit(x, USER));
+      if (!c) continue;
+      const date = c.commit?.committer?.date ?? c.commit?.author?.date;
+      if (!latestPush || Date.parse(date) > Date.parse(latestPush.date)) {
+        latestPush = { repo: r.name, message: String(c.commit?.message ?? '').split('\n')[0].slice(0, 120), date, url: c.html_url };
       }
     } catch (e) {
-      console.warn(`latest commit skipped: ${e.message}`);
+      pushFailed = true;
+      console.warn(`commits for ${r.name} failed: ${e.message}`);
     }
   }
+  if (pushFailed && prev?.latestPush && (!latestPush || Date.parse(prev.latestPush.date) > Date.parse(latestPush.date))) {
+    latestPush = prev.latestPush;
+  }
 
-  // Daily commit activity per repo (public contributions), last WINDOW_DAYS days. Needs a token.
+  // Daily commit activity per repo (public contributions to USER's own repos), last WINDOW_DAYS days. Needs a token.
   const to = new Date();
   const from = new Date(to.getTime() - (WINDOW_DAYS - 1) * 86_400_000);
   let activity = { window: null, byRepo: {} };
@@ -89,7 +97,7 @@ async function main() {
         { login: USER, from: from.toISOString(), to: to.toISOString() },
       );
       const raw = data.user.contributionsCollection.commitContributionsByRepository
-        .filter((e) => !e.repository.isPrivate);
+        .filter((e) => !e.repository.isPrivate && e.repository.owner?.login?.toLowerCase() === USER.toLowerCase());
       activity = {
         window: { from: from.toISOString().slice(0, 10), to: to.toISOString().slice(0, 10) },
         byRepo: normalizeActivity(raw),
@@ -108,8 +116,7 @@ async function main() {
     process.exit(1);
   }
 
-  const prev = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : null;
-  // Don't let a token-less local run wipe the activity calendar from a good snapshot.
+  // Don't let a failed or token-less activity fetch wipe the calendar from a good snapshot.
   if (!activity.window && prev?.activity?.window) next.activity = prev.activity;
 
   const { snapshot, changed } = mergeKeepalive(prev, next, to);
