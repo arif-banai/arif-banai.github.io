@@ -65,16 +65,19 @@ hobbies:
 featured:
   - repo: MusicBot
     title: MusicBot
+    since: 2025-12
     blurb:
       text: My maintained fork of JMusicBot, a self-hosted Discord music bot. Docker images, Unraid template, docs site.
       draft: true
   - repo: EasyPool
     title: EasyPool
+    since: 2020-05
     blurb:
       text: Set up HikariCP connection pools for different databases with less boilerplate.
       draft: true
   - repo: vShop3.0
     title: vShop
+    since: 2015-11
     blurb:
       text: A player-run marketplace for Minecraft (Bukkit) servers, backed by MySQL or SQLite.
       draft: true
@@ -83,6 +86,7 @@ featured:
 handProjects:
   - title: TruWalks
     years: 2019 to 2020
+    since: 2019-09
     blurb:
       text: White-label booking site for dog-walking businesses. React, Express and MySQL.
       draft: true

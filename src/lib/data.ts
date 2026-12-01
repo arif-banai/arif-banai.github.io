@@ -55,8 +55,8 @@ export interface Profile {
   certifications: { name: string; date: string }[];
   languages: string[];
   hobbies: string[];
-  featured: { repo: string; title: string; blurb: Copy }[];
-  handProjects: { title: string; years: string; blurb: Copy }[];
+  featured: { repo: string; title: string; since: string; blurb: Copy }[];
+  handProjects: { title: string; years: string; since: string; blurb: Copy }[];
   siteSince: string;
   giscus: { repo: string; repoId: string | null; category: string; categoryId: string | null };
 }
